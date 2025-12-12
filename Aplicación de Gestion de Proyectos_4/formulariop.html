@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Registrar Proyecto</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f4f7fb;
+      font-family: "Segoe UI", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .container {
+      background: #fff;
+      width: 90%;
+      max-width: 800px;
+      margin-top: 40px;
+      padding: 35px;
+      border-radius: 18px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+      text-align: center;
+      font-size: 26px;
+      margin-bottom: 25px;
+      font-weight: 600;
+      color: #1a237e;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-top: 15px;
+      color: #333;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #b5b5b5;
+      margin-top: 6px;
+      font-size: 14px;
+      outline: none;
+      transition: all 0.2s ease-in-out;
+      background: #f9f9f9;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: #3f51b5;
+      background: #fff;
+      box-shadow: 0 0 4px rgba(63, 81, 181, 0.3);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .btn-registrar {
+      margin-top: 25px;
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      background: #1a237e;
+      color: #fff;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-registrar:hover {
+      background: #303f9f;
+    }
+
+    .back-btn {
+      margin-top: 15px;
+      text-align: center;
+      display: block;
+      color: #1a237e;
+      font-weight: bold;
+      text-decoration: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h2>Registrar Nuevo Proyecto</h2>
+
+    <form id="formProyecto">
+
+      <label>Título del proyecto</label>
+      <input type="text" id="titulo" required>
+
+      <label>Tipo de investigación</label>
+      <select id="tipo" required>
+        <option value="">Seleccione</option>
+        <option>Investigación Aplicada</option>
+        <option>Innovación Tecnológica</option>
+        <option>Innovación Pedagógica-Institucional</option>
+      </select>
+
+      <label>Programa de estudio</label>
+      <select id="linea" required>
+        <option value="">Seleccione</option>
+        <option>Asistencia Administrativa</option>
+        <option>Diseño y Programación Web</option>
+        <option>Electricidad Industrial</option>
+        <option>Electrónica Industrial</option>
+        <option>Mantenimiento De Maquinaria Pesada</option>
+        <option>Mecatrónica Automotriz</option>
+        <option>Mecánica De Producción Industrial</option>
+        <option>Metalurgia</option>
+        <option>Tecnología De Análisis Química</option>
+      </select>
+
+      <!-- ⭐ NUEVA SECCIÓN: PROGRAMA DE ESTUDIO -->
+      <label>Línea de investigación</label>
+      <select id="programa" required>
+        <option value="">Seleccione</option>
+      </select>
+
+      <label>Integrante o integrantes</label>
+      <textarea id="integrantes"></textarea>
+
+      <label>Objetivo del proyecto</label>
+      <textarea id="objetivo"></textarea>
+
+      <label>Beneficiarios</label>
+      <textarea id="beneficiarios"></textarea>
+
+      <label>Localización</label>
+      <input type="text" id="localizacion">
+
+      <label>Fecha de inicio</label>
+      <input type="date" id="fecha_inicio" required>
+
+      <label>Fecha de final</label>
+      <input type="date" id="fecha_fin" required>
+
+      <button type="submit" class="btn-registrar">Registrar Proyecto</button>
+    </form>
+
+    <a href="docente.html" class="back-btn">← Volver</a>
+  </div>
+
+  <!-- 📌 Supabase + Transformación de Texto -->
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js'
+  
+    const SUPABASE_URL = 'https://bxjqdsnekmbldvfnjvpg.supabase.co'
+    const SUPABASE_ANON_KEY =
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ4anFkc25la21ibGR2Zm5qdnBnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg4NjUyODUsImV4cCI6MjA3NDQ0MTI4NX0.ibjF_Icj3C81g5fRO6yuOhCxCyCzN7M_SCSjvUXSPwc'
+  
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    const form = document.getElementById("formProyecto")
+
+    /* ============================================================
+       ⭐ PROGRAMAS SEGÚN LÍNEA DE INVESTIGACIÓN
+    ============================================================ */
+    const programas = {
+      "Asistencia Administrativa": [
+        "Gestión documentaria",
+        "Gestión de recursos humanos y financieros",
+        "Gestión de eventos y actividades protocolares"
+      ],
+      "Diseño y Programación Web": [
+        "Diseño web y aplicaciones multimedia",
+        "Aplicaciones web",
+        "Integración de aplicaciones web y móviles"
+      ],
+      "Electricidad Industrial": [
+        "Instalación y Mantenimiento de Sistemas eléctricos",
+        "Suministro y matenimiento eléctrico de edificaciones y máquinas eléctricas",
+        "Automatización y control de sistemas y equipos eléctricos"
+      ],
+      "Electrónica Industrial": [
+        "Instalación y mantenimiento de sistemas eléctricos y electrónicos",
+        "Diseño y operación de sistemas eléctricos y electrónicos",
+        "Sistemas de automatización y potencia",
+        "Sistemas de control de procesos, redes y comunicaciones industriales"
+      ],
+      "Mantenimiento De Maquinaria Pesada": [
+        "Mecánica de banco e instalaciones eléctricas básicas",
+        "Mantenimiento de motores de combustión interna",
+        "Mantenimiento de Sistemas Hidráulicos, Frenos, Dirección, Suspensión y Transmisión de Maquinaria Pesada"
+      ],
+      "Mecatrónica Automotriz": [
+        "Mantenimiento de los sistemas de suspensión, dirección y frenos automotrices con asistencia electrónica",
+        "Mantenimiento de los sistemas eléctricos y electrónicos automotrices",
+        "Mantenimiento de los sistemas de transmisión con asistencia electrónica"
+      ],
+      "Mecánica De Producción Industrial": [
+        "Diseño y tecnologia de la soldadura",
+        "Proceso de mecanizado de piezas y matriceria",
+        "Fabricacion y automatizacion industrial"
+      ],
+      "Metalurgia": [
+        "Técnicas de Conminución en Minerales",
+        "Procesamiento de Minerales",
+        "Control de Calidad en Procesos Metalúrgicos"
+      ],
+      "Tecnología De Análisis Química": [
+        "Técnico en Preparación de Muestras Químicas",
+        "Técnico en Ensayos Físico-Químicos",
+        "Técnico en Análisis Instrumental"
+      ]
+    };
+
+    const linea = document.getElementById("linea");
+    const programa = document.getElementById("programa");
+
+    linea.addEventListener("change", () => {
+      programa.innerHTML = '<option value="">Seleccione</option>';
+      const seleccion = linea.value;
+
+      if (programas[seleccion]) {
+        programas[seleccion].forEach(p => {
+          const option = document.createElement("option");
+          option.textContent = p;
+          programa.appendChild(option);
+        });
+      }
+    });
+
+
+    /* ============================================================
+       🔤 CAPITALIZAR TEXTOS
+    ============================================================ */
+    function capitalizarCadaPalabra(texto) {
+      return texto
+        .toLowerCase()
+        .split(" ")
+        .filter(p => p.trim() !== "")
+        .map(p => p.charAt(0).toUpperCase() + p.slice(1))
+        .join(" ")
+    }
+  
+    function primeraLetraMayuscula(texto) {
+      texto = texto.toLowerCase().trim()
+      return texto.charAt(0).toUpperCase() + texto.slice(1)
+    }
+
+    const camposCapitalizar = ["titulo", "integrantes"]
+    camposCapitalizar.forEach(id => {
+      const campo = document.getElementById(id)
+      campo.addEventListener("input", () => {
+        const cursor = campo.selectionStart
+        campo.value = capitalizarCadaPalabra(campo.value)
+        campo.setSelectionRange(cursor, cursor)
+      })
+    })
+
+    const camposPrimeraLetra = ["objetivo", "beneficiarios", "localizacion"]
+    camposPrimeraLetra.forEach(id => {
+      const campo = document.getElementById(id)
+      campo.addEventListener("input", () => {
+        const cursor = campo.selectionStart
+        campo.value = primeraLetraMayuscula(campo.value)
+        campo.setSelectionRange(cursor, cursor)
+      })
+    })
+  
+
+    /* ============================================================
+       📌 REGISTRAR EN SUPABASE
+    ============================================================ */
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault()
+  
+      const email = localStorage.getItem("userEmail")
+      if (!email) {
+        alert("Error: no se encontró al usuario logeado.")
+        return
+      }
+  
+      const { data: docente, error: docenteError } = await supabase
+        .from("perfil")
+        .select("id")
+        .eq("email", email)
+        .single()
+  
+      if (docenteError || !docente) {
+        alert("No se pudo identificar al docente.")
+        return
+      }
+  
+      const { error } = await supabase.from("proyectos").insert([
+        {
+          titulo: document.getElementById("titulo").value,
+          tipo: document.getElementById("tipo").value,
+          linea: document.getElementById("linea").value,
+          programa: document.getElementById("programa").value,
+          integrantes: document.getElementById("integrantes").value,
+          objetivo: document.getElementById("objetivo").value,
+          beneficiarios: document.getElementById("beneficiarios").value,
+          localizacion: document.getElementById("localizacion").value,
+          fecha_inicio: document.getElementById("fecha_inicio").value,
+          fecha_fin: document.getElementById("fecha_fin").value,
+          docente_id: docente.id,
+          estado: "sin revisar"
+        }
+      ])
+  
+      if (error) {
+        alert("Error guardando el proyecto: " + error.message)
+      } else {
+        alert("Proyecto registrado correctamente 🎉")
+        window.location.href = "docente.html"
+      }
+    })
+  </script>
+
+</body>
+</html>

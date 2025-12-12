@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Avances e Informe Final</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 0;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 50px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .volver-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 10px 18px;
+            background: #003c96;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #1a4079;
+        }
+
+        .info-box {
+            padding: 12px;
+            background: #eef5ff;
+            border-left: 6px solid #1a4079;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-top: 15px;
+        }
+
+        input[type="file"] {
+            margin-top: 6px;
+        }
+
+        .btn {
+            margin-top: 12px;
+            width: 100%;
+            padding: 12px;
+            background: #0056d2;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #003c96;
+        }
+
+        .file-item {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            margin-top: 10px;
+            background: #fbfdff;
+        }
+
+        iframe {
+            width: 100%;
+            height: 420px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            margin-top: 8px;
+        }
+
+        /* Avances más pequeños */
+        .avance-frame {
+            width: 100%;
+            height: 160px !important;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            margin-top: 6px;
+            transform: scale(0.95);
+            transform-origin: top center;
+        }
+
+
+        .file-item.avance-item {
+            padding: 8px;
+            background: #f8faff;
+        }
+
+
+        /* Informe final grande */
+        #visorInforme {
+            overflow: hidden;
+        }
+
+
+
+        /* Informe Final */
+        #visorInforme iframe {
+            width: 100%;
+            height: 420px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        /* Ajuste visual */
+        .section-title {
+            margin-top: 25px;
+        }
+
+        .avance-card {
+            background: #ffffff;
+            border: 1px solid #e2e2e2;
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        .pdf-icon {
+            width: 38px;
+            height: 38px;
+        }
+
+        .avance-info {
+            flex-grow: 1;
+        }
+
+        .avance-title {
+            font-weight: bold;
+            font-size: 15px;
+            color: #333;
+        }
+
+        .avance-filename {
+            font-size: 13px;
+            color: #666;
+            margin-top: 2px;
+            max-width: 230px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .btn-ver {
+            background: #0056d2;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .btn-ver:hover {
+            background: #004bb8;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 99999;
+            padding: 20px;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 900px;
+            max-height: 90vh;
+            overflow: auto;
+            background: white;
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            color: #1a4079;
+            margin: 0;
+            padding-left: 8px;
+            border-left: 5px solid #1a4079;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            font-size: 1.3rem;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <a href="puntajep.html?id=" class="volver-btn">← Volver</a>
+
+    <main>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+            <h2>Avances e Informe Final</h2>
+
+            <button id="infoRevisionFinalBtn"
+                style="background:#1a4079; color:white; padding:8px 14px; border:none; border-radius:6px; cursor:pointer;">
+                Revisión Informe Final
+            </button>
+        </div>
+
+
+        <div class="info-box">
+            <p><strong>Proyecto:</strong> <span id="titulo">—</span></p>
+            <p><strong>Integrantes:</strong> <span id="integrantes">—</span></p>
+        </div>
+
+        <div class="info-box">
+            <p><strong>Puntaje Informe Final:</strong> <span id="puntajeFinal">—</span></p>
+            <p><strong>Estado Informe Final:</strong> <span id="estadoFinal">—</span></p>
+        </div>
+
+        <hr>
+
+        <h3>Subir Avances (máx. 5 PDFs)</h3>
+        <label>Seleccionar PDF:</label>
+        <input type="file" id="avanceInput" accept="application/pdf">
+        <button class="btn" id="btnSubirAvance">Subir Avance</button>
+        <div id="listaAvances"></div>
+
+        <hr style="margin:30px 0;">
+
+        <h3 class="section-title">Subir Informe Final</h3>
+
+        <label>Informe Final (PDF):</label>
+        <input type="file" id="informeInput" accept="application/pdf">
+        <button class="btn" id="btnSubirInforme">Guardar Informe Final</button>
+
+        <div id="visorInforme"></div>
+        <!-- ================================
+     SUBIR ARTÍCULO CIENTÍFICO
+================================ -->
+        <div id="seccionArticulo" style="display:none; margin-top:35px;">
+
+            <h3 class="section-title">Subir Artículo Científico</h3>
+
+            <label>Artículo Científico (PDF):</label>
+            <input type="file" id="articuloInput" accept="application/pdf">
+            <button class="btn" id="btnSubirArticulo">Guardar Artículo Científico</button>
+
+            <div id="visorArticulo"></div>
+
+        </div>
+
+    </main>
+    <script type="module">
+
+        import { createClient } from "https://esm.sh/@supabase/supabase-js";
+
+        const supabase = createClient(
+            "https://bxjqdsnekmbldvfnjvpg.supabase.co",
+            "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ4anFkc25la21ibGR2Zm5qdnBnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg4NjUyODUsImV4cCI6MjA3NDQ0MTI4NX0.ibjF_Icj3C81g5fRO6yuOhCxCyCzN7M_SCSjvUXSPwc"
+        );
+
+        const params = new URLSearchParams(window.location.search);
+        const idProyecto = params.get("id");
+
+        document.querySelector(".volver-btn").href = `puntajep.html?id=${idProyecto}`;
+
+        /* =============================
+           Cargar proyecto
+        ============================= */
+        async function cargarProyecto() {
+            const { data } = await supabase
+                .from("proyectos")
+                .select("titulo, integrantes")
+                .eq("id", idProyecto)
+                .single();
+
+            document.getElementById("titulo").textContent = data?.titulo ?? "—";
+            document.getElementById("integrantes").textContent = data?.integrantes ?? "—";
+        }
+        cargarProyecto();
+        /* =============================
+           Cargar puntaje + estado + PDF
+        ============================= */
+        async function cargarInfoFinal() {
+            const { data } = await supabase
+                .from("avances_proyecto")
+                .select("*")
+                .eq("proyecto_id", idProyecto)
+                .single();
+
+            if (!data) {
+                document.getElementById("puntajeFinal").textContent = "—";
+                document.getElementById("estadoFinal").textContent = "—";
+                return;
+            }
+
+            // Asignar puntaje
+            document.getElementById("puntajeFinal").textContent =
+                data.puntaje ?? "Sin evaluar";
+
+            // Asignar estado
+            let estadoColor = "gray";
+            if (data.estado === "aprobado") estadoColor = "green";
+            if (data.estado === "desaprobado") estadoColor = "red";
+
+            document.getElementById("estadoFinal").innerHTML =
+                `<span style="
+            background:${estadoColor};
+            color:white;
+            padding:4px 10px;
+            border-radius:6px;
+        ">${data.estado}</span>`;
+
+            // Mostrar PDF si existe
+            const visor = document.getElementById("visorInforme");
+
+            if (!data.informe_final_url) {
+                visor.innerHTML = "<p>No hay informe final.</p>";
+                return;
+            }
+
+            visor.innerHTML = `
+        <div class="file-item">
+            <strong>Informe Final</strong>
+            <iframe src="${data.informe_final_url}"></iframe>
+        </div>
+    `;
+        }
+
+        cargarInfoFinal();
+
+        /* =============================
+           Cargar avances
+        ============================= */
+        async function cargarAvances() {
+            const { data } = await supabase
+                .from("avances_proyecto")
+                .select("*")
+                .eq("proyecto_id", idProyecto)
+                .single();
+
+            const lista = document.getElementById("listaAvances");
+            const informeSubido = !!data.informe_final_url;
+            lista.innerHTML = "";
+
+            if (!data) {
+                lista.innerHTML = "<p>No hay avances registrados.</p>";
+                return;
+            }
+
+            let ultimo = 0;
+            for (let i = 1; i <= 5; i++) {
+                if (data[`avance_${i}_url`]) ultimo = i;
+            }
+
+            for (let i = 1; i <= 5; i++) {
+                const url = data[`avance_${i}_url`];
+                if (!url) continue;
+
+                const esUltimo = i === ultimo;
+
+                lista.innerHTML += `
+            <div class="avance-card">
+                <img class="pdf-icon" src="https://cdn-icons-png.flaticon.com/512/337/337946.png">
+                <div class="avance-info">
+                    <div class="avance-title">Avance ${i}</div>
+                </div>
+
+                <button class="btn-ver" onclick="window.open('${url}', '_blank')">Ver PDF</button>
+
+                ${esUltimo && !informeSubido ? `
+                  <button class="btn-ver" style="background:#d97706"
+                    onclick="reemplazarAvance(${i})">Reemplazar</button>`
+                        : ""}
+
+            </div>
+        `;
+            }
+
+            /* =============================
+               BLOQUEAR SUBIR AVANCE
+            ============================= */
+
+            let total = 0;
+            for (let i = 1; i <= 5; i++) {
+                if (data[`avance_${i}_url`]) total++;
+            }
+
+            const inputAvance = document.getElementById("avanceInput");
+            const btnAvance = document.getElementById("btnSubirAvance");
+
+            if (total >= 5) {
+                // Bloquear subida
+                inputAvance.disabled = true;
+                btnAvance.disabled = true;
+                btnAvance.style.opacity = "0.5";
+                btnAvance.style.cursor = "not-allowed";
+            } else {
+                // Permitir subida
+                inputAvance.disabled = false;
+                btnAvance.disabled = false;
+                btnAvance.style.opacity = "1";
+                btnAvance.style.cursor = "pointer";
+            }
+
+            /* =============================
+               BLOQUEAR INFORME FINAL SI FALTAN AVANCES
+            ============================= */
+
+            const btnInforme = document.getElementById("btnSubirInforme");
+            btnInforme.disabled = total < 5;
+            btnInforme.style.opacity = (total < 5) ? "0.5" : "1";
+            btnInforme.style.cursor = (total < 5) ? "not-allowed" : "pointer";
+        }
+
+        cargarAvances();
+
+        /* =============================
+           Subir avance
+        ============================= */
+        document.getElementById("btnSubirAvance").addEventListener("click", async () => {
+
+            const file = document.getElementById("avanceInput").files[0];
+            if (!file) return alert("Selecciona un PDF");
+
+            let { data: registro } = await supabase
+                .from("avances_proyecto")
+                .select("*")
+                .eq("proyecto_id", idProyecto)
+                .single();
+
+            if (!registro) {
+                const { data: nuevo } = await supabase
+                    .from("avances_proyecto")
+                    .insert([{ proyecto_id: idProyecto }])
+                    .select()
+                    .single();
+                registro = nuevo;
+            }
+
+            let next = 0;
+            for (let i = 1; i <= 5; i++) {
+                if (!registro[`avance_${i}_url`]) {
+                    next = i;
+                    break;
+                }
+            }
+            if (next === 0) return alert("Ya subiste los 5 avances permitidos.");
+
+            const fileName = `avance-${idProyecto}-${next}-${Date.now()}.pdf`;
+
+            const { error } = await supabase.storage
+                .from("proyectos-avances")
+                .upload(fileName, file);
+
+            if (error) return alert("Error al subir archivo.");
+
+            const { data: urlData } = supabase.storage
+                .from("proyectos-avances")
+                .getPublicUrl(fileName);
+
+            await supabase
+                .from("avances_proyecto")
+                .update({ [`avance_${next}_url`]: urlData.publicUrl })
+                .eq("proyecto_id", idProyecto);
+
+            alert("Avance subido ✔");
+            cargarAvances();
+        });
+
+        /* =============================
+           Cargar informe final + bloquear subida
+        ============================= */
+        async function cargarInformeFinal() {
+            const visor = document.getElementById("visorInforme");
+
+            const { data } = await supabase
+                .from("avances_proyecto")
+                .select("*")
+                .eq("proyecto_id", idProyecto)
+                .single();
+
+            const btnInforme = document.getElementById("btnSubirInforme");
+            const inputInforme = document.getElementById("informeInput");
+
+            if (!data || !data.informe_final_url) {
+                visor.innerHTML = "<p>No hay informe final.</p>";
+
+                // Permitir subida si NO existe informe final
+                inputInforme.disabled = false;
+                btnInforme.disabled = false;
+                btnInforme.classList.remove("disabled");
+                btnInforme.style.opacity = "1";
+                btnInforme.style.cursor = "pointer";
+                return;
+            }
+
+            // Mostrar informe existente
+            visor.innerHTML = `
+        <div class="file-item">
+            <strong>Informe Final</strong>
+            <iframe src="${data.informe_final_url}"></iframe>
+        </div>
+    `;
+
+            //  BLOQUEAR SUBIR NUEVAMENTE
+            inputInforme.disabled = true;
+            btnInforme.disabled = true;
+            btnInforme.classList.add("disabled");
+
+            btnInforme.style.opacity = "0.5";
+            btnInforme.style.cursor = "not-allowed";
+        }
+
+        cargarInformeFinal();
+        async function verificarEstadoParaArticulo() {
+            const { data } = await supabase
+                .from("avances_proyecto")
+                .select("*")
+                .eq("proyecto_id", idProyecto)
+                .single();
+
+            const seccion = document.getElementById("seccionArticulo");
+            const visorArticulo = document.getElementById("visorArticulo");
+
+            if (!data) return;
+
+            // Mostrar sección solo si fue aprobado
+            if (data.estado === "aprobado") {
+                seccion.style.display = "block";
+            } else {
+                seccion.style.display = "none";
+                return;
+            }
+
+            // Mostrar artículo si existe
+            if (data.articulo_cientifico_url) {
+                visorArticulo.innerHTML = `
+            <div class="file-item">
+                <strong>Artículo Científico</strong>
+                <iframe src="${data.articulo_cientifico_url}" style="height:420px;"></iframe>
+            </div>
+        `;
+
+                // Bloquear nueva subida
+                document.getElementById("articuloInput").disabled = true;
+                document.getElementById("btnSubirArticulo").disabled = true;
+
+            } else {
+                visorArticulo.innerHTML = "<p>No hay artículo científico.</p>";
+                document.getElementById("articuloInput").disabled = false;
+                document.getElementById("btnSubirArticulo").disabled = false;
+            }
+        }
+
+        // Llamado automático al cargar
+        verificarEstadoParaArticulo();
+
+        document.getElementById("btnSubirInforme").addEventListener("click", async () => {
+            // Verificar que existan los 5 avances
+            const { data: registro } = await supabase
+                .from("avances_proyecto")
+                .select("*")
+                .eq("proyecto_id", idProyecto)
+                .single();
+
+            let total = 0;
+            for (let i = 1; i <= 5; i++) {
+                if (registro[`avance_${i}_url`]) total++;
+            }
+
+            if (total < 5) {
+                return alert("Debes subir los 5 avances antes de subir el Informe Final.");
+            }
+
+            const file = document.getElementById("informeInput").files[0];
+            if (!file) return alert("Selecciona un PDF");
+
+            const fileName = `informe-${idProyecto}-${Date.now()}.pdf`;
+
+            const { error } = await supabase.storage
+                .from("proyectos-avances")
+                .upload(fileName, file);
+
+            if (error) return alert("Error al subir archivo.");
+
+            const { data: urlData } = supabase.storage
+                .from("proyectos-avances")
+                .getPublicUrl(fileName);
+
+            await supabase
+                .from("avances_proyecto")
+                .update({
+                    informe_final_url: urlData.publicUrl,
+                    estado: "pendiente"
+                })
+                .eq("proyecto_id", idProyecto);
+
+            // 🔒 BLOQUEAR SUBIDA LUEGO DE SUBIRLO
+            document.getElementById("informeInput").disabled = true;
+            document.getElementById("btnSubirInforme").disabled = true;
+            document.getElementById("btnSubirInforme").style.opacity = "0.5";
+            document.getElementById("btnSubirInforme").style.cursor = "not-allowed";
+
+            alert("Informe Final guardado ✔");
+            cargarInformeFinal();
+        });
+        document.getElementById("btnSubirArticulo").addEventListener("click", async () => {
+            const file = document.getElementById("articuloInput").files[0];
+            if (!file) return alert("Selecciona un PDF");
+
+            const fileName = `articulo-${idProyecto}-${Date.now()}.pdf`;
+
+            const { error } = await supabase.storage
+                .from("proyectos-avances")
+                .upload(fileName, file);
+
+            if (error) return alert("Error al subir archivo.");
+
+            const { data: urlData } = supabase.storage
+                .from("proyectos-avances")
+                .getPublicUrl(fileName);
+
+            await supabase
+                .from("avances_proyecto")
+                .update({
+                    articulo_cientifico_url: urlData.publicUrl
+                })
+                .eq("proyecto_id", idProyecto);
+
+            alert("Artículo Científico guardado ✔");
+            verificarEstadoParaArticulo();
+        });
+
+        /* =============================
+           MODAL — reemplazar avance
+        ============================= */
+
+        let avanceSeleccionado = null;
+
+        function reemplazarAvance(num) {
+            avanceSeleccionado = num;
+            document.getElementById("modalTitulo").textContent =
+                `Reemplazar Avance ${num}`;
+            document.getElementById("modalReemplazo").style.display = "flex";
+        }
+
+        function cerrarModal() {
+            document.getElementById("modalReemplazo").style.display = "none";
+            document.getElementById("nuevoArchivo").value = "";
+        }
+
+        async function confirmarReemplazo() {
+
+            const file = document.getElementById("nuevoArchivo").files[0];
+            if (!file) return alert("Selecciona un archivo PDF.");
+
+            const num = avanceSeleccionado;
+
+            const { data: registro } = await supabase
+                .from("avances_proyecto")
+                .select("*")
+                .eq("proyecto_id", idProyecto)
+                .single();
+
+            const oldUrl = registro[`avance_${num}_url`];
+
+            if (oldUrl) {
+                const oldName = oldUrl.split("/").pop();
+                await supabase.storage
+                    .from("proyectos-avances")
+                    .remove([oldName]);
+            }
+
+            const fileName = `avance-${idProyecto}-${num}-${Date.now()}.pdf`;
+
+            const { error } = await supabase.storage
+                .from("proyectos-avances")
+                .upload(fileName, file);
+
+            if (error) return alert("Error al subir archivo.");
+
+            const { data: urlData } = supabase.storage
+                .from("proyectos-avances")
+                .getPublicUrl(fileName);
+
+            await supabase
+                .from("avances_proyecto")
+                .update({ [`avance_${num}_url`]: urlData.publicUrl })
+                .eq("proyecto_id", idProyecto);
+
+            cerrarModal();
+            cargarAvances();
+            alert(`Avance ${num} reemplazado ✔`);
+        }
+
+        window.reemplazarAvance = reemplazarAvance;
+        window.cerrarModal = cerrarModal;
+        window.confirmarReemplazo = confirmarReemplazo;
+
+        /* =============================
+   BOTÓN: Información de Revisión Final
+============================= */
+
+        document.getElementById("infoRevisionFinalBtn")
+            .addEventListener("click", cargarRevisionFinal);
+
+        async function cargarRevisionFinal() {
+            try {
+                // 1) obtener proyecto (para saber tipo)
+                const { data: proyecto } = await supabase
+                    .from("proyectos")
+                    .select("*")
+                    .eq("id", idProyecto)
+                    .single();
+
+                // 2) obtener registro del informe final
+                const { data: final } = await supabase
+                    .from("avances_proyecto")
+                    .select("*")
+                    .eq("proyecto_id", idProyecto)
+                    .single();
+
+                // 3) identificar tabla según tipo de proyecto
+                let tablaEvaluacion = null;
+
+                if (proyecto.tipo === "Investigación Aplicada") {
+                    tablaEvaluacion = "evaluacion_if_investigacion_aplicada";
+                }
+                else if (proyecto.tipo === "Innovación Tecnológica") {
+                    tablaEvaluacion = "evaluacion_if_innovacion_tecnologica";
+                }
+                else if (proyecto.tipo === "Innovación PI") {
+                    tablaEvaluacion = "evaluacion_if_innovacionpi";
+                }
+
+                if (!tablaEvaluacion) {
+                    alert("Tipo de proyecto no reconocido.");
+                    return;
+                }
+
+                // 4) obtener criterios según la tabla
+                const { data: criterios } = await supabase
+                    .from(tablaEvaluacion)
+                    .select("*")
+                    .eq("avances_proyecto_id", final.id)
+                    .order("numero_criterio", { ascending: true });
+
+                // ============================
+                //  RENDER DEL MODAL
+                // ============================
+
+                // RENDER proyecto
+                document.getElementById("infoFinalProyectoModal").innerHTML = `
+            <div style="padding:10px; background:#fbfdff; border-radius:8px; border:1px solid #eef3fb;">
+                <p><strong>Título:</strong> ${proyecto.titulo}</p>
+                <p><strong>Tipo:</strong> ${proyecto.tipo}</p>
+                <p><strong>Integrantes:</strong> ${proyecto.integrantes}</p>
+            </div>
+        `;
+
+                // RENDER evaluación general
+                document.getElementById("infoFinalEvaluacionModal").innerHTML = `
+            <div style="padding:10px; background:#fbfdff; border-radius:8px; border:1px solid #eef3fb;">
+                <p><strong>Puntaje:</strong> ${final?.puntaje ?? "Sin asignar"}</p>
+                <p><strong>Estado:</strong> ${final?.estado ?? "pendiente"}</p>
+            </div>
+        `;
+
+                // RENDER tabla de criterios
+                let html = `
+            <table class="eval-table" style="width:100%; border-collapse:collapse;">
+                <thead>
+                    <tr style="background:#eef3ff;">
+                        <th style="padding:8px; border:1px solid #ccc;">N°</th>
+                        <th style="padding:8px; border:1px solid #ccc;">Parámetro</th>
+                        <th style="padding:8px; border:1px solid #ccc;">Respuesta</th>
+                        <th style="padding:8px; border:1px solid #ccc;">Puntaje</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+                if (!criterios || criterios.length === 0) {
+                    html += `<tr><td colspan="4" style="text-align:center; padding:10px;">No hay información registrada.</td></tr>`;
+                } else {
+                    criterios.forEach(c => {
+                        html += `
+                    <tr>
+                        <td style="padding:8px; border:1px solid #ccc;">${c.numero_criterio}</td>
+                        <td style="padding:8px; border:1px solid #ccc;">${c.parametro}</td>
+                        <td style="padding:8px; border:1px solid #ccc; text-transform:capitalize;">${c.respuesta}</td>
+                        <td style="padding:8px; border:1px solid #ccc;">${c.puntaje}</td>
+                    </tr>
+                `;
+                    });
+                }
+
+                html += `</tbody></table>`;
+
+                document.getElementById("tablaFinalEvaluacionModal").innerHTML = html;
+                // Activar botón PDF
+                document.getElementById("btnPdfFinal").onclick = () =>
+                    generarPdfInformeFinal(proyecto, final, criterios);
+
+                abrirModalFinal();
+
+            } catch (err) {
+                console.error("Error cargarRevisionFinal:", err);
+                alert("Error cargando revisión del informe final.");
+            }
+        }
+
+
+        /* =============================
+           Abrir / cerrar modal
+        ============================= */
+
+        const modalFinal = document.getElementById("revisionFinalModal");
+        const closeFinalBtn = document.getElementById("closeModalFinalBtn");
+
+        function abrirModalFinal() {
+            modalFinal.style.display = "flex";
+        }
+
+        function cerrarModalFinal() {
+            modalFinal.style.display = "none";
+        }
+
+        closeFinalBtn.addEventListener("click", cerrarModalFinal);
+
+        modalFinal.addEventListener("click", (e) => {
+            if (e.target === modalFinal) cerrarModalFinal();
+        });
+        /* ===========================================
+           GENERAR PDF - INFORME FINAL
+        =========================================== */
+
+        function generarPdfInformeFinal(proyecto, final, criterios) {
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: "portrait", unit: "pt", format: "a4" });
+
+            let y = 40;
+
+            // TÍTULO
+            doc.setFont("Helvetica", "bold");
+            doc.setFontSize(18);
+            doc.text("Informe Final - Evaluación", 40, y);
+            y += 30;
+
+            // INFORMACIÓN DEL PROYECTO
+            doc.setFontSize(12);
+            doc.setFont("Helvetica", "normal");
+
+            doc.text(`Título: ${proyecto.titulo}`, 40, y); y += 18;
+            doc.text(`Tipo: ${proyecto.tipo}`, 40, y); y += 18;
+            doc.text(`Integrantes: ${proyecto.integrantes}`, 40, y); y += 30;
+
+            // ESTADO GENERAL
+            doc.setFont("Helvetica", "bold");
+            doc.text("Resultados Generales", 40, y);
+            y += 20;
+
+            doc.setFont("Helvetica", "normal");
+            doc.text(`Puntaje: ${final?.puntaje ?? "Sin asignar"}`, 40, y); y += 18;
+            doc.text(`Estado: ${final?.estado ?? "pendiente"}`, 40, y); y += 30;
+
+            // TABLA
+            doc.setFont("Helvetica", "bold");
+            doc.text("Evaluación Detallada", 40, y);
+            y += 20;
+
+            const columns = ["N°", "Parámetro", "Respuesta", "Puntaje"];
+            const rows = criterios.map(c => [
+                c.numero_criterio,
+                c.parametro,
+                (c.respuesta || "").toLowerCase(),
+                c.puntaje
+            ]);
+
+            doc.autoTable({
+                head: [columns],
+                body: rows,
+                startY: y,
+                theme: "grid",
+                headStyles: { fillColor: [26, 64, 121] },
+                styles: { fontSize: 10 }
+            });
+
+            doc.save(`Informe_Final_${proyecto.titulo}.pdf`);
+        }
+
+    </script>
+
+    <!-- ==========================
+     MODAL PARA REEMPLAZAR AVANCE
+=========================== -->
+    <div id="modalReemplazo" class="modal" style="
+    display:none; 
+    position:fixed; 
+    top:0; left:0; 
+    width:100%; height:100%; 
+    background:rgba(0,0,0,0.55); 
+    justify-content:center; 
+    align-items:center;
+">
+        <div style="
+        background:white; 
+        padding:25px; 
+        width:380px; 
+        border-radius:12px;
+        box-shadow:0 4px 20px rgba(0,0,0,0.25);
+        text-align:center;
+    ">
+
+            <h3 id="modalTitulo" style="margin-top:0;">Reemplazar Avance</h3>
+
+            <input type="file" id="nuevoArchivo" accept="application/pdf" style="margin-top:15px;">
+
+            <div style="margin-top:22px; display:flex; gap:12px; justify-content:center;">
+                <button onclick="cerrarModal()" style="
+                padding:10px 20px;
+                border:none;
+                background:#888;
+                color:white;
+                border-radius:6px;
+                cursor:pointer;
+            ">Cancelar</button>
+
+                <button onclick="confirmarReemplazo()" style="
+                padding:10px 20px;
+                border:none;
+                background:#d97706;
+                color:white;
+                border-radius:6px;
+                cursor:pointer;
+            ">Guardar</button>
+            </div>
+
+        </div>
+    </div>
+    <!-- ===== MODAL: Información de Revisión del Informe Final ===== -->
+    <div class="modal-overlay" id="revisionFinalModal" aria-hidden="true" role="dialog">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title">Información de Revisión del Informe Final</h3>
+
+                <button class="modal-close" id="closeModalFinalBtn">&times;</button>
+            </div>
+
+            <div id="infoFinalProyectoModal" class="modal-section"></div>
+            <div id="infoFinalEvaluacionModal" class="modal-section"></div>
+
+            <div class="modal-section">
+                <h4 style="margin:0 0 8px 0; color:#1a4079;">Evaluación Detallada</h4>
+                <div id="tablaFinalEvaluacionModal"></div>
+                <button id="btnPdfFinal" style="background:#d9534f; color:white; padding:8px 14px; border:none;
+           border-radius:6px; cursor:pointer; float:right; margin-bottom:12px;">
+                    Descargar PDF
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+
+</body>
+
+</html>

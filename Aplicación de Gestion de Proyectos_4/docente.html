@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Panel Docente - Proyectos</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f4f6f9;
+    }
+
+    header {
+        background: #1a4079;
+        color: #fff;
+        padding: 15px;
+        text-align: center;
+        font-size: 1.6rem;
+        font-weight: bold;
+    }
+
+    .container {
+        max-width: 900px;
+        margin: 30px auto;
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+    }
+
+    h2 {
+        margin-top: 0;
+        color: #1a4079;
+        border-left: 5px solid #1a4079;
+        padding-left: 10px;
+    }
+
+    .project-list {
+        margin-top: 20px;
+    }
+
+    /* 🔵 BOTÓN COMPLETO DEL PROYECTO */
+    .project-item {
+        padding: 18px;
+        margin-bottom: 15px;
+        background: #eef2f7;
+        border-radius: 12px;
+        border-left: 6px solid #1a4079;
+        cursor: pointer;
+        transition: 0.25s;
+    }
+
+    .project-item:hover {
+        background: #d7deea;
+        transform: scale(1.01);
+    }
+
+    .project-item strong {
+        font-size: 1.15rem;
+        color: #1a4079;
+    }
+
+    .no-projects {
+        font-size: 1.1rem;
+        color: #666;
+        text-align: center;
+        margin-top: 20px;
+    }
+
+    /* Botón flotante */
+    .btn-add {
+        position: fixed;
+        bottom: 25px;
+        right: 25px;
+        background: #1a4079;
+        color: white;
+        padding: 15px 25px;
+        font-size: 1rem;
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.25);
+        transition: 0.3s;
+    }
+
+    .btn-add:hover {
+        background: #163665;
+    }
+
+    .logout-btn {
+        position: fixed;
+        top: 15px;
+        right: 15px;
+        background: #c0392b;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 6px;
+        color: white;
+        cursor: pointer;
+        font-weight: bold;
+        transition: 0.3s;
+    }
+
+    .logout-btn:hover {
+        background: #a53024;
+    }
+</style>
+</head>
+<body>
+
+<header>Panel del Docente</header>
+
+<button class="logout-btn" id="logoutBtn">Cerrar sesión</button>
+
+<div class="container">
+    <h2>Mis Proyectos Subidos</h2>
+    <div id="projectList" class="project-list"></div>
+</div>
+
+<button class="btn-add" onclick="window.location.href='formulariop.html'">
+    ➕ Subir nuevo proyecto
+</button>
+
+<script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js'
+
+    const SUPABASE_URL = "https://bxjqdsnekmbldvfnjvpg.supabase.co";
+    const SUPABASE_ANON_KEY =
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ4anFkc25la21ibGR2Zm5qdnBnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg4NjUyODUsImV4cCI6MjA3NDQ0MTI4NX0.ibjF_Icj3C81g5fRO6yuOhCxCyCzN7M_SCSjvUXSPwc";
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // -----------------------------
+    // VALIDACIÓN DEL ACCESO
+    // -----------------------------
+    const docenteId = localStorage.getItem("docenteId");
+    const email = localStorage.getItem("userEmail");
+    const role = localStorage.getItem("role");
+    const auth = localStorage.getItem("auth");
+
+    if (!docenteId || !email || !role || auth !== "ok") {
+        alert("Debe iniciar sesión.");
+        window.location.href = "index.html";
+    }
+
+    if (role.toLowerCase() !== "docente") {
+        alert("Acceso denegado. Solo docentes.");
+        window.location.href = "index.html";
+    }
+
+    // -----------------------------
+    // CARGAR PROYECTOS DEL DOCENTE
+    // -----------------------------
+    async function cargarProyectos() {
+        const lista = document.getElementById("projectList");
+
+        const { data, error } = await supabase
+            .from("proyectos")
+            .select("*")
+            .eq("docente_id", docenteId)
+            .order("created_at", { ascending: false });
+
+        if (error) {
+            console.error(error);
+            lista.innerHTML = `<p class="no-projects">Error al cargar proyectos.</p>`;
+            return;
+        }
+
+        if (!data || data.length === 0) {
+            lista.innerHTML = `<p class="no-projects">No has subido ningún proyecto aún.</p>`;
+            return;
+        }
+
+        lista.innerHTML = "";
+
+        data.forEach(p => {
+            const item = document.createElement("div");
+            item.classList.add("project-item");
+
+            // 🔵 HACER QUE TODO EL DIV SEA UN BOTÓN
+            item.onclick = () => {
+                window.location.href = `puntajep.html?id=${p.id}`;
+            };
+
+            item.innerHTML = `
+                <strong>${p.titulo}</strong><br>
+                <small><b>Estado:</b> ${p.estado}</small><br>
+                <small><b>Inicio:</b> ${p.fecha_inicio}</small><br>
+                <small><b>Fin:</b> ${p.fecha_fin ? p.fecha_fin : "aún no asignada"}</small><br>
+                <small><i>Registrado: ${new Date(p.created_at).toLocaleDateString()}</i></small>
+            `;
+
+            lista.appendChild(item);
+        });
+    }
+
+    cargarProyectos();
+
+    // -----------------------------
+    // CERRAR SESIÓN
+    // -----------------------------
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+        localStorage.clear();
+        window.location.href = "index.html";
+    });
+</script>
+
+</body>
+</html>
