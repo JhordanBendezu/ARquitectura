@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Gestión de Perfiles - UPLA</title>
+
+    <style>
+        :root {
+            --bg: #eef2f8;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --blue: #1e3a8a;
+            --bluedark: #1e40af;
+            --red: #dc2626;
+            --muted: #6b7280;
+            --radius: 14px;
+            --shadow: 0 8px 24px rgba(0, 0, 0, 0.10);
+            font-family: "Inter", sans-serif;
+        }
+
+        body {
+            background: linear-gradient(180deg, var(--bg), #fff 70%);
+            color: var(--text);
+            margin: 0;
+        }
+
+        /* TOPBAR */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 24px;
+            background: linear-gradient(180deg, #1e3a8a);
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            box-shadow: var(--shadow);
+        }
+
+        .btn-logout {
+            background: #ef4444;
+            color: #fff;
+            font-weight: 600;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: 0.2s ease;
+        }
+
+        .btn-logout:hover {
+            background: #dc2626;
+        }
+
+        /* CONTENIDO PRINCIPAL */
+        main {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 30px;
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem;
+        }
+
+        input,
+        select {
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            font-size: 1rem;
+        }
+
+        button[type="submit"] {
+            grid-column: span 2;
+            /* Ocupa toda la fila */
+            justify-self: end;
+            /* Lo envía a la derecha */
+            width: 180px;
+            background: var(--blue);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 14px;
+            cursor: pointer;
+        }
+
+        .btn-show {
+            width: 180px;
+            background: #10b981;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 14px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        /* TABLA */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        th {
+            background: var(--blue);
+            color: white;
+            padding: 12px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .btn-delete {
+            padding: 6px 12px;
+            background: var(--red);
+            color: white;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+        }
+
+        /* MENSAJES */
+        .msg {
+            margin-top: 1rem;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+        }
+
+        .msg.success {
+            background: #d1fae5;
+            color: #065f46;
+            display: block;
+        }
+
+        .msg.error {
+            background: #fee2e2;
+            color: #991b1b;
+            display: block;
+        }
+
+        .btn-back {
+            background: #576771;
+            color: white;
+            font-weight: 600;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: 0.2s ease;
+            margin-right: 10px;
+        }
+
+        .btn-back:hover {
+            background: #415c6d;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+        <button class="btn-back" onclick="window.location.href='admin.html'">← Volver</button>
+        <div>Gestión de Perfiles</div>
+        <button class="btn-logout" onclick="logout()">Cerrar sesión</button>
+    </header>
+
+    <!-- CONTENIDO -->
+    <main>
+        <h2>Crear Usuario</h2>
+
+        <form id="formPerfil">
+            <input type="text" id="nombre" placeholder="Nombre" required />
+            <input type="text" id="apellido" placeholder="Apellido" required />
+            <input type="text" id="displayName" placeholder="Nombre para mostrar" required />
+
+            <select id="rol" required>
+                <option value="">Seleccionar rol</option>
+                <option value="docente">Docente</option>
+                <option value="evaluador">Evaluador</option>
+                <option value="admin">Administrador</option>
+            </select>
+
+            <input type="email" id="email" placeholder="Correo electrónico" readonly required />
+
+            <div style="display:flex; align-items:center; gap:10px;">
+                <input type="text" id="password" placeholder="Contraseña" required style="flex:1;" />
+                <label style="white-space:nowrap; display:flex; align-items:center; gap:6px;">
+                    <input type="checkbox" id="autoPass" /> Auto
+                </label>
+            </div>
+
+            <button type="submit">Registrar Perfil</button>
+        </form>
+
+        <div id="msg" class="msg"></div>
+
+        <button id="btnMostrarRegistros" class="btn-show">Mostrar registros</button>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Nombre completo</th>
+                    <th>Correo</th>
+                    <th>Rol</th>
+                    <th>Contraseña</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="tablaPerfiles"></tbody>
+        </table>
+    </main>
+
+    <!-- JS -->
+    <!-- ================== JS INTEGRADO ================== -->
+    <script type="module">
+        import { createClient } from "https://esm.sh/@supabase/supabase-js";
+
+        const SUPABASE_URL = "https://bxjqdsnekmbldvfnjvpg.supabase.co";
+        const SUPABASE_ANON =
+            "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ4anFkc25la21ibGR2Zm5qdnBnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg4NjUyODUsImV4cCI6MjA3NDQ0MTI4NX0.ibjF_Icj3C81g5fRO6yuOhCxCyCzN7M_SCSjvUXSPwc";
+
+        const supabase = createClient(SUPABASE_URL, SUPABASE_ANON);
+
+        const form = document.getElementById("formPerfil");
+        const tabla = document.getElementById("tablaPerfiles");
+        const msgBox = document.getElementById("msg");
+        const autoPassCheck = document.getElementById("autoPass");
+        const passInput = document.getElementById("password");
+
+        autoPassCheck.addEventListener("change", () => {
+            if (autoPassCheck.checked) {
+                const pwd = generarPassword();
+                passInput.value = pwd;
+                passInput.disabled = true;
+            } else {
+                passInput.disabled = false;
+                passInput.value = "";
+            }
+        });
+
+        // ====== LOGOUT ======
+        window.logout = () => {
+            localStorage.clear();
+            window.location.href = "index.html";
+        };
+
+        // ====== UTILIDADES ======
+        const pseudoEncrypt = (txt) => btoa(txt.split("").reverse().join(""));
+        const pseudoDecrypt = (txt) => {
+            try { return atob(txt).split("").reverse().join(""); }
+            catch { return "(ilegible)"; }
+        };
+        const ocultar = (pwd) => pwd.slice(0, 2) + "***";
+
+        function showMessage(msg, type) {
+            msgBox.textContent = msg;
+            msgBox.className = "msg " + type;
+        }
+
+        // ====== CARGAR PERFILES ======
+        async function cargarPerfiles() {
+            const { data, error } = await supabase
+                .from("perfil")
+                .select("*")
+                .order("created_at", { ascending: false });
+
+            if (error) return showMessage("Error al cargar perfiles", "error");
+
+            tabla.innerHTML = "";
+            data.forEach(p => {
+                const dec = pseudoDecrypt(p.password);
+                const pwd = ocultar(dec);
+
+                tabla.innerHTML += `
+                    <tr>
+                        <td>${p.nombre}</td>
+                        <td>${p.email}</td>
+                        <td>${p.role}</td>
+                        <td>${pwd}</td>
+                        <td><button class="btn-delete" onclick="eliminarPerfil('${p.id}')">Eliminar</button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        // ====== GENERAR CORREO ======
+        function generarCorreo() {
+            const nombre = document.getElementById("nombre").value.trim().toLowerCase();
+            const apellido = document.getElementById("apellido").value.trim().toLowerCase();
+            const rol = document.getElementById("rol").value;
+
+            if (!nombre || !apellido || !rol) return;
+
+            // Un solo dominio para todos los roles
+            const dominio = "@institutocajas.edu.pe";
+
+            // Tomar solo el primer apellido (si hay dos o más)
+            const apellidoPrimer = apellido.split(" ")[0];
+
+            // Generar correo: inicial del nombre + primer apellido
+            const email = nombre.charAt(0) + apellidoPrimer + dominio;
+
+            document.getElementById("email").value = email;
+        }
+
+        document.getElementById("nombre").addEventListener("input", generarCorreo);
+        document.getElementById("apellido").addEventListener("input", generarCorreo);
+        document.getElementById("rol").addEventListener("change", generarCorreo);
+
+        function generarDisplayName() {
+            const nombre = document.getElementById("nombre").value.trim();
+            const apellido = document.getElementById("apellido").value.trim();
+            if (!nombre || !apellido) return;
+            document.getElementById("displayName").value = `${nombre} ${apellido}`;
+        }
+
+        document.getElementById("nombre").addEventListener("input", generarDisplayName);
+        document.getElementById("apellido").addEventListener("input", generarDisplayName);
+
+        // ====== REGISTRAR PERFIL ======
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const nombre = document.getElementById("nombre").value;
+            const apellido = document.getElementById("apellido").value;
+            const email = document.getElementById("email").value;
+            const rol = document.getElementById("rol").value;
+            const password = pseudoEncrypt(document.getElementById("password").value);
+            const displayName = document.getElementById("displayName").value;
+
+            const nombreCompleto = `${nombre} ${apellido}`;
+
+            const { error } = await supabase
+                .from("perfil")
+                .insert([{
+                    nombre: displayName,
+                    email,
+                    role: rol,
+                    password
+                }]);
+
+
+            if (error) return showMessage("Error al registrar", "error");
+
+            showMessage("Perfil registrado correctamente", "success");
+            form.reset();
+            document.getElementById("email").value = "";
+            cargarPerfiles();
+        });
+
+        // ====== ELIMINAR PERFIL ======
+        window.eliminarPerfil = async (id) => {
+            if (!confirm("¿Eliminar este perfil?")) return;
+
+            const { error } = await supabase.from("perfil").delete().eq("id", id);
+            if (error) showMessage("Error al eliminar", "error");
+            else {
+                showMessage("Perfil eliminado", "success");
+                cargarPerfiles();
+            }
+        };
+
+        // ====== MOSTRAR / OCULTAR TABLA ======
+        const tablaElement = document.querySelector("table");
+        const btnMostrar = document.getElementById("btnMostrarRegistros");
+
+        btnMostrar.addEventListener("click", () => {
+            tablaElement.style.display =
+                tablaElement.style.display === "none" ? "table" : "none";
+
+            btnMostrar.textContent =
+                tablaElement.style.display === "none"
+                    ? "Mostrar registros"
+                    : "Ocultar registros";
+        });
+        function generarPassword() {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@$%&*?";
+            let pwd = "";
+            for (let i = 0; i < 10; i++) {
+                pwd += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return pwd;
+        }
+
+        cargarPerfiles();
+
+    </script>
+
+
+</body>
+
+</html>

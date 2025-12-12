@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Puntaje del Proyecto</title>
+
+    <style>
+        :root {
+            --primary: #1a4079;
+            --accent: #0056d2;
+            --muted: #eef2f7;
+            --danger: #c0392b;
+            --white: #ffffff;
+            --table-head: #f1f5fb;
+        }
+
+        /* Reset mínimo */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--muted);
+            margin: 0;
+            padding: 0;
+            color: #222;
+        }
+
+        .volver-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 10px 18px;
+            background: #003c96;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 6px;
+            transition: 0.2s;
+            z-index: 10;
+        }
+
+        .volver-btn:hover {
+            background: #001f5c;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 90px auto 40px auto;
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+            position: relative;
+            z-index: 2;
+            /* debajo del modal */
+        }
+
+        header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        h2 {
+            color: var(--primary);
+            margin: 0 0 12px 0;
+            text-align: left;
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .info-box {
+            padding: 14px;
+            background: #f6f8ff;
+            border-left: 6px solid var(--primary);
+            margin-bottom: 18px;
+            border-radius: 8px;
+        }
+
+        .small {
+            font-size: 0.95rem;
+            color: #333;
+        }
+
+        label {
+            font-weight: bold;
+            margin-top: 12px;
+            display: block;
+        }
+
+        input[type="file"] {
+            margin-top: 8px;
+        }
+
+        .btn {
+            margin-top: 12px;
+            width: 100%;
+            padding: 12px;
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background-color: #003c96;
+        }
+
+        .disabled {
+            background: gray !important;
+            cursor: not-allowed;
+        }
+
+        /* Visor PDF */
+        #visorPDF {
+            margin-top: 12px;
+            position: relative;
+            z-index: 1;
+            /* bajo el modal */
+        }
+
+        #visorPDF iframe {
+            width: 100%;
+            height: 500px;
+            border: 1px solid #d6dbe8;
+            border-radius: 8px;
+            display: block;
+            position: relative;
+            /* para controlar stacking */
+            z-index: 1;
+        }
+
+        /* ====== Modal ====== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            /* top:0;right:0;bottom:0;left:0 */
+            background: rgba(0, 0, 0, 0.55);
+            display: none;
+            /* show with JS */
+            align-items: center;
+            justify-content: center;
+            z-index: 99999;
+            /* MUY arriba */
+            padding: 20px;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 920px;
+            max-height: 90vh;
+            overflow: auto;
+            background: var(--white);
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+            position: relative;
+            z-index: 100000;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            color: var(--primary);
+            margin: 0;
+            padding-left: 8px;
+            border-left: 5px solid var(--primary);
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: #555;
+            padding: 6px 10px;
+            border-radius: 6px;
+        }
+
+        .modal-close:hover {
+            background: #f1f4f8;
+        }
+
+        .modal-section {
+            margin-top: 16px;
+        }
+
+        /* Tabla de evaluación */
+        table.eval-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            table-layout: fixed;
+            /* igualar casillas */
+        }
+
+        table.eval-table thead th {
+            background: var(--table-head);
+            color: var(--primary);
+            text-align: left;
+            padding: 10px;
+            font-weight: 700;
+            border-bottom: 1px solid #e6e9f2;
+        }
+
+        table.eval-table tbody td {
+            padding: 10px;
+            border-bottom: 1px solid #f0f2f8;
+            word-wrap: break-word;
+        }
+
+        table.eval-table tbody tr:nth-child(odd) {
+            background: #fbfcfe;
+        }
+
+        /* columnas con anchos proporcionales */
+        .col-num {
+            width: 8%;
+        }
+
+        .col-param {
+            width: 60%;
+        }
+
+        .col-resp {
+            width: 16%;
+            text-align: center;
+        }
+
+        .col-score {
+            width: 16%;
+            text-align: center;
+        }
+
+        /* lock body when modal open */
+        body.modal-open {
+            overflow: hidden;
+        }
+
+        /* Responsive */
+        @media(max-width:760px) {
+            .col-param {
+                width: 52%;
+            }
+
+            .col-resp,
+            .col-score {
+                width: 24%;
+            }
+
+            #visorPDF iframe {
+                height: 360px;
+            }
+
+            .modal-card {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <a href="docente.html" class="volver-btn">← Volver</a>
+
+    <main>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:6px;">
+            <h2>Puntaje del Proyecto</h2>
+
+            <div class="top-actions">
+                <button id="infoRevisionBtn"
+                    style="background:var(--primary); color:white; padding:8px 14px; border:none; border-radius:6px; cursor:pointer;">
+                    Información de Revisión
+                </button>
+            </div>
+        </div>
+
+        <div class="info-box small">
+            <p><strong>Proyecto:</strong> <span id="titulo">—</span></p>
+            <p><strong>Integrantes:</strong> <span id="integrantes">—</span></p>
+        </div>
+
+        <h3 style="margin-bottom:8px;">Puntaje del Proyecto</h3>
+        <div id="infoEvaluacionSummary" class="info-box small">
+            <!-- resumen (puntaje / estado) -->
+            <p><strong>Puntaje:</strong> <span id="puntajeResumen">No asignado</span></p>
+            <p><strong>Estado:</strong> <span id="estadoResumen">Pendiente</span></p>
+        </div>
+
+        <!-- BOTÓN PARA AVANCES (visible solo si está aprobado) -->
+        <div id="btnAvancesContainer" style="text-align:left; margin-top:20px; display:none;">
+            <a href="#" id="btnAvances" style="
+           display:inline-block;
+           padding:12px 20px;
+           background:#1a4079;
+           color:white;
+           font-weight:bold;
+           text-decoration:none;
+           border-radius:8px;
+           box-shadow:0 4px 10px rgba(0,0,0,0.15);
+       ">
+                Entregar Avances
+            </a>
+        </div>
+
+        <label>Subir PDF del Proyecto (solo uno permitido):</label>
+        <input type="file" id="pdfInput" accept="application/pdf">
+        <button class="btn" id="btnSubirPDF">Guardar PDF</button>
+
+        <h3 style="margin-top:22px;">PDF Registrado</h3>
+        <div id="visorPDF"></div>
+    </main>
+
+    <!-- ===== MODAL: Información de Revisión ===== -->
+    <div class="modal-overlay" id="revisionModal" aria-hidden="true" role="dialog" aria-labelledby="modalTitle">
+        <div class="modal-card" role="document" aria-modal="true">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Información de Revisión del Proyecto</h3>
+                <div>
+                    <button class="modal-close" id="closeModalBtn" title="Cerrar">&times;</button>
+                </div>
+            </div>
+
+            <div id="infoProyectoModal" class="modal-section"></div>
+            <div id="infoEvaluacionModal" class="modal-section"></div>
+
+            <div class="modal-section">
+                <h4 style="margin:0 0 8px 0; color:var(--primary)">Evaluación Detallada</h4>
+                <div id="tablaEvaluacionModal"></div>
+            </div>
+
+            <div style="margin-top:18px; text-align:right;">
+                <button id="btnGenerarPDF" class="btn"
+                    style="width:auto; padding:10px 16px; background:var(--primary);">
+                    PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
+
+    <script type="module">
+        import { createClient } from 'https://esm.sh/@supabase/supabase-js'
+
+        const SUPABASE_URL = "https://bxjqdsnekmbldvfnjvpg.supabase.co";
+        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ4anFkc25la21ibGR2Zm5qdnBnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg4NjUyODUsImV4cCI6MjA3NDQ0MTI4NX0.ibjF_Icj3C81g5fRO6yuOhCxCyCzN7M_SCSjvUXSPwc";
+
+        const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const urlParams = new URLSearchParams(window.location.search);
+        const idProyecto = urlParams.get("id");
+
+        if (!idProyecto) {
+            alert("Proyecto no especificado.");
+        }
+
+        // --- CARGAR DATOS DEL PROYECTO (resumen) ---
+        async function cargarDatos() {
+            try {
+                const { data, error } = await supabase
+                    .from("proyectos")
+                    .select("titulo, integrantes")
+                    .eq("id", idProyecto)
+                    .single();
+
+                if (error) throw error;
+
+                document.getElementById("titulo").textContent = data.titulo ?? "—";
+                document.getElementById("integrantes").textContent = data.integrantes ?? "—";
+            } catch (err) {
+                console.error("Error cargarDatos:", err);
+            }
+
+            await cargarPDF(); // carga evaluación + visor
+        }
+
+        cargarDatos();
+
+        // --- CARGAR PDF Y MOSTRAR RESUMEN DE EVALUACIÓN ---
+        async function cargarPDF() {
+            const visor = document.getElementById("visorPDF");
+            visor.innerHTML = "";
+
+            try {
+                const { data, error } = await supabase
+                    .from("evaluaciones")
+                    .select("*")
+                    .eq("proyecto_id", idProyecto)
+                    .limit(1);
+
+                if (error) throw error;
+
+                if (!data || data.length === 0) {
+                    document.getElementById("puntajeResumen").textContent = "No asignado";
+                    document.getElementById("estadoResumen").textContent = "Pendiente";
+                    visor.innerHTML = "<p>No se ha subido ningún PDF.</p>";
+                    document.getElementById("pdfInput").disabled = false;
+                    document.getElementById("btnSubirPDF").disabled = false;
+                    document.getElementById("btnSubirPDF").classList.remove("disabled");
+                    return;
+                }
+
+                const pdf = data[0];
+                document.getElementById("puntajeResumen").textContent = pdf.puntaje ?? "Sin asignar";
+                document.getElementById("estadoResumen").textContent = pdf.estado ?? "pendiente";
+                // Mostrar botón SOLO si el estado es "aprobado"
+                const btnBox = document.getElementById("btnAvancesContainer");
+                const btnAvances = document.getElementById("btnAvances");
+
+                if (pdf.estado && pdf.estado.toLowerCase() === "aprobado") {
+                    btnAvances.href = `avances_e_informef.html?id=${idProyecto}`;
+                    btnBox.style.display = "block";
+                } else {
+                    btnBox.style.display = "none";
+                }
+
+                // show iframe
+                const iframe = document.createElement("iframe");
+                iframe.src = pdf.url_pdf;
+                iframe.title = "Documento del proyecto";
+                visor.appendChild(iframe);
+
+                // === CONTROLAR SUBIDA DE PDF SEGÚN ESTADO ===
+                const estado = pdf.estado ? pdf.estado.toLowerCase() : "pendiente";
+                const inputPDF = document.getElementById("pdfInput");
+                const btnPDF = document.getElementById("btnSubirPDF");
+
+                if (estado === "aprobado") {
+                    // No permitir reemplazar PDF
+                    inputPDF.disabled = true;
+                    btnPDF.disabled = true;
+                    btnPDF.classList.add("disabled");
+
+                } else if (estado === "desaprobado") {
+                    // PERMITIR reenviar PDF
+                    inputPDF.disabled = false;
+                    btnPDF.disabled = false;
+                    btnPDF.classList.remove("disabled");
+
+                } else {
+                    // estado pendiente
+                    inputPDF.disabled = true;
+                    btnPDF.disabled = true;
+                    btnPDF.classList.add("disabled");
+                }
+
+
+            } catch (err) {
+                console.error("Error cargarPDF:", err);
+                document.getElementById("visorPDF").innerHTML = "<p>Error al cargar información.</p>";
+            }
+        }
+
+        // --- SUBIR PDF (solo si no existe) ---
+        document.getElementById("btnSubirPDF").addEventListener("click", async () => {
+            const file = document.getElementById("pdfInput").files[0];
+            if (!file) return alert("Seleccione un PDF primero.");
+
+            try {
+                // 1. Buscar si ya existe una evaluación
+                const { data: evaluacionExistente, error: errorEval } = await supabase
+                    .from("evaluaciones")
+                    .select("*")
+                    .eq("proyecto_id", idProyecto)
+                    .single();
+
+                if (errorEval && errorEval.code !== "PGRST116") throw errorEval;
+
+                // 2. Si existe PDF anterior → eliminarlo del bucket
+                if (evaluacionExistente && evaluacionExistente.url_pdf) {
+                    const urlPartes = evaluacionExistente.url_pdf.split("/");
+                    const oldFileName = urlPartes[urlPartes.length - 1];
+
+                    await supabase.storage
+                        .from("proyectos-pdfs")
+                        .remove([oldFileName]);
+                }
+
+                // 3. Subir nuevo PDF
+                const fileName = `${idProyecto}-${Date.now()}.pdf`;
+                const { error: uploadError } = await supabase.storage
+                    .from("proyectos-pdfs")
+                    .upload(fileName, file);
+
+                if (uploadError) throw uploadError;
+
+                const { data: urlData } = supabase.storage
+                    .from("proyectos-pdfs")
+                    .getPublicUrl(fileName);
+
+                const nuevaURL = urlData.publicUrl;
+
+                // 4. Insertar o actualizar evaluación
+                if (!evaluacionExistente) {
+                    // No existe → crear
+                    const { error } = await supabase.from("evaluaciones").insert([
+                        {
+                            proyecto_id: idProyecto,
+                            url_pdf: nuevaURL,
+                            puntaje: null,
+                            estado: "pendiente"
+                        }
+                    ]);
+                    if (error) throw error;
+                } else {
+                    // Sí existe → actualizar
+                    const { error } = await supabase
+                        .from("evaluaciones")
+                        .update({
+                            url_pdf: nuevaURL,
+                            puntaje: null,      // ← limpia puntaje
+                            estado: "pendiente" // ← vuelve a estado inicial
+                        })
+                        .eq("id", evaluacionExistente.id);
+
+                    // Borrar puntajes y respuestas de criterios según tipo
+                    let tablaCriterios = "";
+                    if (evaluacionExistente.tipo === "Investigación Aplicada")
+                        tablaCriterios = "evaluacion_investigacion_aplicada";
+
+                    if (evaluacionExistente.tipo === "Innovación Tecnológica")
+                        tablaCriterios = "evaluacion_innovacion_tecnologica";
+
+                    if (evaluacionExistente.tipo === "Innovación Pedagógica-Institucional")
+                        tablaCriterios = "evaluacion_innovacion_pedagógica_institucional";
+
+                    if (tablaCriterios) {
+                        await supabase
+                            .from(tablaCriterios)
+                            .update({ puntaje: null, respuesta: null })
+                            .eq("evaluacion_id", evaluacionExistente.id);
+                    }
+
+                    if (error) throw error;
+                }
+
+                alert("PDF reemplazado correctamente ✔");
+                cargarPDF();
+            } catch (err) {
+                console.error("Error subiendo PDF:", err);
+                alert("Error guardando PDF: " + (err.message || err));
+            }
+        });
+
+
+        // ---- INFORMACIÓN DE REVISIÓN (modal) ----
+        document.getElementById("infoRevisionBtn").addEventListener("click", cargarInformacionRevision);
+
+        async function cargarInformacionRevision() {
+            try {
+                // 1) proyecto
+                const { data: proyecto, error: errorProyecto } = await supabase
+                    .from("proyectos")
+                    .select("*")
+                    .eq("id", idProyecto)
+                    .single();
+                if (errorProyecto) throw errorProyecto;
+
+                // 2) evaluacion (registro general)
+                const { data: evaluacion, error: errorEval } = await supabase
+                    .from("evaluaciones")
+                    .select("*")
+                    .eq("proyecto_id", idProyecto)
+                    .single();
+                if (errorEval) throw errorEval;
+
+                // 3) elegir tabla según tipo
+                let tablaCriterios = "";
+                if (proyecto.tipo === "Investigación Aplicada") tablaCriterios = "evaluacion_investigacion_aplicada";
+                if (proyecto.tipo === "Innovación Tecnológica") tablaCriterios = "evaluacion_innovacion_tecnologica";
+                if (proyecto.tipo === "Innovación Pedagógica-Institucional") tablaCriterios = "evaluacion_innovacion_pedagógica_institucional";
+
+                // si no hay tabla determinada, mostramos mensaje
+                if (!tablaCriterios) {
+                    document.getElementById("infoProyectoModal").innerHTML = `<p>Error: tipo de proyecto desconocido.</p>`;
+                    document.getElementById("infoEvaluacionModal").innerHTML = "";
+                    document.getElementById("tablaEvaluacionModal").innerHTML = "";
+                    abrirModal();
+                    return;
+                }
+
+                const { data: criterios, error: errorCriterios } = await supabase
+                    .from(tablaCriterios)
+                    .select("*")
+                    .eq("evaluacion_id", evaluacion.id)
+                    .order("numero_criterio", { ascending: true });
+
+                if (errorCriterios) throw errorCriterios;
+
+                // render proyecto
+                document.getElementById("infoProyectoModal").innerHTML = `
+                    <div style="padding:10px; background:#fbfdff; border-radius:8px; border:1px solid #eef3fb;">
+                        <p><strong>Título:</strong> ${escapeHtml(proyecto.titulo)}</p>
+                        <p><strong>Tipo:</strong> ${escapeHtml(proyecto.tipo)}</p>
+                        <p><strong>Línea:</strong> ${escapeHtml(proyecto.linea)}</p>
+                        <p><strong>Integrantes:</strong> ${escapeHtml(proyecto.integrantes)}</p>
+                    </div>
+                `;
+
+                // render evaluacion resumen
+                document.getElementById("infoEvaluacionModal").innerHTML = `
+                    <div style="padding:10px; background:#fbfdff; border-radius:8px; border:1px solid #eef3fb; margin-top:10px;">
+                        <p><strong>Puntaje:</strong> ${evaluacion.puntaje ?? "Sin asignar"}</p>
+                        <p><strong>Estado:</strong> ${evaluacion.estado ?? "pendiente"}</p>
+                    </div>
+                `;
+
+                // construir tabla
+                let tablaHTML = `
+                    <table class="eval-table" role="table" aria-label="Evaluación detallada">
+                        <thead>
+                            <tr>
+                                <th class="col-num">N°</th>
+                                <th class="col-param">Parámetro</th>
+                                <th class="col-resp">Respuesta</th>
+                                <th class="col-score">Puntaje</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                if (!criterios || criterios.length === 0) {
+                    tablaHTML += `
+                        <tr><td colspan="4" style="padding:12px;">No hay criterios registrados para esta evaluación.</td></tr>
+                    `;
+                } else {
+                    criterios.forEach(c => {
+                        tablaHTML += `
+                            <tr>
+                                <td class="col-num">${c.numero_criterio}</td>
+                                <td class="col-param">${escapeHtml(c.parametro)}</td>
+                                <td class="col-resp">${escapeHtml(c.respuesta)}</td>
+                                <td class="col-score">${c.puntaje}</td>
+                            </tr>
+                        `;
+                    });
+                }
+
+                tablaHTML += `</tbody></table>`;
+                document.getElementById("tablaEvaluacionModal").innerHTML = tablaHTML;
+
+                abrirModal();
+
+            } catch (err) {
+                console.error("Error cargarInformacionRevision:", err);
+                alert("Error al cargar la información de revisión.");
+            }
+        }
+
+        // abrir/cerrar modal (bloquea scroll)
+        const modalOverlay = document.getElementById("revisionModal");
+        const closeModalBtn = document.getElementById("closeModalBtn");
+
+        function abrirModal() {
+            modalOverlay.style.display = "flex";
+            modalOverlay.setAttribute("aria-hidden", "false");
+            document.body.classList.add("modal-open");
+        }
+        function cerrarModal() {
+            modalOverlay.style.display = "none";
+            modalOverlay.setAttribute("aria-hidden", "true");
+            document.body.classList.remove("modal-open");
+        }
+
+        // close handlers
+        closeModalBtn.addEventListener("click", cerrarModal);
+
+        // cerrar haciendo click fuera del card
+        modalOverlay.addEventListener("click", (e) => {
+            if (e.target === modalOverlay) cerrarModal();
+        });
+
+        // tiny helper para evitar XSS básico al insertar strings
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+    <script type="module">
+        // Tu mismo código import { createClient... }
+        // ↓ AÑADIR DESDE AQUÍ ↓
+
+        document.getElementById("btnGenerarPDF").addEventListener("click", generarInformePDF);
+
+        async function generarInformePDF() {
+            const { jsPDF } = window.jspdf;
+
+            const titulo = document.getElementById("titulo").innerText.trim();
+            const integrantes = document.getElementById("integrantes").innerText.trim();
+
+            const infoEval = document.getElementById("infoEvaluacionModal").innerText.trim();
+            const criteriosTabla = document.querySelectorAll("#tablaEvaluacionModal table tbody tr");
+
+            const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+
+            // HEADER
+            doc.setFontSize(18);
+            doc.text("INFORME DE REVISIÓN DEL PROYECTO", 14, 18);
+
+            // TÍTULO - evita cortes
+            doc.setFontSize(12);
+            const maxWidth = 180;
+
+            const tituloLineas = doc.splitTextToSize(`Título: ${titulo}`, maxWidth);
+            doc.text(tituloLineas, 14, 30);
+
+            // Posición dinámica
+            let yPos = 30 + tituloLineas.length * 6;
+
+            // INTEGRANTES
+            const integrantesLineas = doc.splitTextToSize(`Integrantes: ${integrantes}`, maxWidth);
+            doc.text(integrantesLineas, 14, yPos);
+            yPos += integrantesLineas.length * 6 + 6; // 6 extra de espacio
+
+            // RESUMEN GENERAL
+            doc.setFontSize(12);
+            doc.text("Resumen de Evaluación:", 14, yPos);
+            yPos += 8;
+
+            doc.setFontSize(11);
+
+            const evalLineas = doc.splitTextToSize(infoEval, maxWidth);
+            doc.text(evalLineas, 14, yPos);
+            yPos += evalLineas.length * 6 + 6; // evita solapamiento
+
+
+            // Tabla
+            const rows = [];
+            criteriosTabla.forEach(tr => {
+                const cols = tr.querySelectorAll("td");
+                rows.push([
+                    cols[0].innerText,
+                    cols[1].innerText,
+                    cols[2].innerText,
+                    cols[3].innerText
+                ]);
+            });
+
+            doc.autoTable({
+                head: [["N°", "Parámetro", "¿Está correcto?", "Puntaje"]],
+                body: rows,
+                startY: yPos, // ← INICIA DONDE TERMINÓ EL TEXTO
+                styles: {
+                    fontSize: 9,
+                    cellPadding: 2,
+                    overflow: 'linebreak' // ← permite saltos en celdas largas
+                },
+                columnStyles: {
+                    1: { cellWidth: 70 }, // Parámetro
+                    2: { cellWidth: 40 }  // Respuesta
+                },
+                headStyles: {
+                    fillColor: [26, 64, 121]
+                }
+            });
+
+            // Nombre archivo
+            const nombrePDF = `Informe_revision_${titulo.replace(/\s+/g, "_")}.pdf`;
+
+            doc.save(nombrePDF);
+        }
+
+    </script>
+
+</body>
+
+</html>

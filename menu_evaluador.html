@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Panel del Evaluador</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f0f3f7;
+        }
+
+        header {
+            background: #1a4079;
+            color: white;
+            padding: 18px 20px;
+            font-size: 1.6rem;
+            font-weight: 600;
+            text-align: center;
+            position: relative;
+            letter-spacing: 0.5px;
+        }
+
+        .logout-btn {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 8px 16px;
+            background: #c0392b;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: #a53024;
+        }
+
+        /* Contenedor principal */
+        .container {
+            max-width: 900px;
+            width: 95%;
+            margin: 40px auto;
+        }
+
+        /* Título */
+        .title {
+            text-align: center;
+            color: #1a4079;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+        /* Contadores estilo mini-dashboard */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+            text-align: center;
+            border: 3px solid #1a4079;
+            transition: 0.25s;
+        }
+
+        .stat-card:hover {
+            transform: scale(1.03);
+        }
+
+        .stat-number {
+            font-size: 2.4rem;
+            font-weight: 800;
+            color: #1a4079;
+        }
+
+        .stat-label {
+            margin-top: 8px;
+            font-size: 1.05rem;
+            font-weight: 500;
+            color: #333;
+        }
+
+        /* Tarjetas de opciones */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 30px;
+        }
+
+        .option-card {
+            background: white;
+            padding: 35px;
+            text-align: center;
+            border-radius: 16px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+            cursor: pointer;
+            transition: 0.25s;
+            border: 2px solid #1a4079;
+        }
+
+        .option-card:hover {
+            background: #1a4079;
+            color: white;
+            transform: translateY(-6px);
+        }
+
+        .option-card h3 {
+            margin: 15px 0 0;
+            font-size: 1.3rem;
+        }
+
+        /* Iconos usando emoji para evitar cargas extras */
+        .icon {
+            font-size: 3.4rem;
+            margin-bottom: 10px;
+        }
+
+        /* ==== RESUMEN DE PROYECTOS — ESTILO MEJORADO ==== */
+
+        .summary-section {
+            background: linear-gradient(135deg, #1a4079 0%, #2a5aaa 100%);
+            padding: 40px 30px;
+            border-radius: 20px;
+            color: white;
+            margin-bottom: 45px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+            text-align: center;
+        }
+
+        .summary-title {
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 0;
+        }
+
+        .summary-subtitle {
+            margin-top: 5px;
+            font-size: 1.05rem;
+            opacity: 0.9;
+            margin-bottom: 35px;
+        }
+
+        .stats-enhanced-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 25px;
+        }
+
+        .stat-enhanced-card {
+            background: white;
+            color: #1a4079;
+            padding: 30px 20px;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.20);
+            transition: 0.25s;
+            border: 3px solid transparent;
+        }
+
+        .stat-enhanced-card:hover {
+            transform: translateY(-8px);
+            border-color: #ffffff;
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.35);
+        }
+
+        .stat-icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+
+        .stat-number {
+            font-size: 2.6rem;
+            font-weight: 900;
+            margin-top: 5px;
+        }
+
+        .stat-label {
+            font-size: 1.1rem;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        Panel del Evaluador
+        <button class="logout-btn" onclick="logout()">Cerrar sesión</button>
+    </header>
+
+    <div class="container">
+
+        <!-- ==== TIPOS DE PROYECTO ==== -->
+        <div class="summary-section" style="margin-top: 25px;">
+            <h2 class="summary-title"> Tipos de Proyecto Registrados</h2>
+            <p class="summary-subtitle">Cantidad de proyectos según su categoría</p>
+
+            <div class="stats-enhanced-grid">
+
+                <div class="stat-enhanced-card">
+                    <div class="stat-number" id="tecno">0</div>
+                    <div class="stat-label">Innovación Tecnológica</div>
+                </div>
+
+                <div class="stat-enhanced-card">
+                    <div class="stat-number" id="pedago">0</div>
+                    <div class="stat-label">Innovación Pedagógica-Institucional</div>
+                </div>
+
+                <div class="stat-enhanced-card">
+                    <div class="stat-number" id="invest">0</div>
+                    <div class="stat-label">Investigación Aplicada</div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- OPCIONES DEL EVALUADOR -->
+        <div class="options-grid">
+
+            <div class="option-card" onclick="location.href='evaluador.html'">
+                <div class="icon">📄</div>
+                <h3>Evaluar Proyecto</h3>
+            </div>
+
+            <div class="option-card" onclick="location.href='evaluador_informef.html'">
+                <div class="icon">📘</div>
+                <h3>Informe Final</h3>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        // ============================
+        // SUPABASE
+        // ============================
+        const SUPABASE_URL = "https://bxjqdsnekmbldvfnjvpg.supabase.co";
+        const SUPABASE_KEY =
+            "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ4anFkc25la21ibGR2Zm5qdnBnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg4NjUyODUsImV4cCI6MjA3NDQ0MTI4NX0.ibjF_Icj3C81g5fRO6yuOhCxCyCzN7M_SCSjvUXSPwc";
+
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // ============================
+        // LOGOUT
+        // ============================
+        function logout() {
+            localStorage.clear();
+            window.location.href = "index.html";
+        }
+        async function cargarTiposProyecto() {
+
+            // Innovación Tecnológica
+            const { count: tecno } = await supabase
+                .from("proyectos")
+                .select("*", { count: "exact" })
+                .eq("tipo", "Innovación Tecnológica");
+
+            // Innovación Pedagógica-Institucional
+            const { count: pedago } = await supabase
+                .from("proyectos")
+                .select("*", { count: "exact" })
+                .eq("tipo", "Innovación Pedagógica-Institucional");
+
+            // Investigación Aplicada
+            const { count: invest } = await supabase
+                .from("proyectos")
+                .select("*", { count: "exact" })
+                .eq("tipo", "Investigación Aplicada");
+
+            // Mostrar en pantalla
+            document.getElementById("tecno").textContent = tecno ?? 0;
+            document.getElementById("pedago").textContent = pedago ?? 0;
+            document.getElementById("invest").textContent = invest ?? 0;
+        }
+
+        cargarTiposProyecto();
+    </script>
+
+</body>
+
+</html>

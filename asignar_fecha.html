@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Asignar Fecha Final de Proyecto</title>
+
+  <style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f3f4f6;
+        padding: 20px;
+    }
+
+    h1 {
+        background: #2563eb;
+        color: white;
+        padding: 14px;
+        border-radius: 6px;
+        text-align: center;
+    }
+
+    .proyecto {
+        background: white;
+        padding: 14px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        cursor: pointer;
+    }
+
+    .proyecto:hover {
+        background: #e5edff;
+    }
+
+    .formulario {
+        display: none;
+        background: #ffffff;
+        padding: 14px;
+        margin-top: 15px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    button {
+        padding: 10px 20px;
+        border: none;
+        background: #2563eb;
+        color: white;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #1e48c7;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Asignar Fecha Final de Proyecto</h1>
+
+<div id="listaProyectos"></div>
+
+<div id="formulario" class="formulario">
+    <h3 id="tituloProyecto"></h3>
+    <label>Fecha Final:</label>
+    <input type="date" id="fechaFin" />
+
+    <br><br>
+    <button onclick="guardarFecha()">Guardar Fecha</button>
+</div>
+
+<script type="module">
+import { supabase } from "./supabaseClient.js";
+
+let proyectoSeleccionado = null;
+
+// 1. Cargar proyectos aprobados
+async function cargarProyectos() {
+    const { data, error } = await supabase
+      .from("proyectos")
+      .select("id, titulo, fecha_fin, evaluaciones(estado)")
+      .eq("evaluaciones.estado", "aprobado");
+
+    if (error) {
+        alert("Error cargando proyectos aprobados");
+        return;
+    }
+
+    const cont = document.getElementById("listaProyectos");
+    cont.innerHTML = "";
+
+    data.forEach(p => {
+        const div = document.createElement("div");
+        div.classList.add("proyecto");
+        div.innerHTML = `<strong>${p.titulo}</strong><br>
+                         Fecha fin actual: ${p.fecha_fin ?? "No asignada"}`;
+        div.onclick = () => seleccionarProyecto(p);
+        cont.appendChild(div);
+    });
+}
+
+cargarProyectos();
+
+
+// 2. Al hacer clic en un proyecto
+function seleccionarProyecto(p) {
+    proyectoSeleccionado = p;
+    document.getElementById("tituloProyecto").innerText = p.titulo;
+    document.getElementById("fechaFin").value = p.fecha_fin ?? "";
+    document.getElementById("formulario").style.display = "block";
+}
+
+
+// 3. Guardar fecha final
+async function guardarFecha() {
+    const nuevaFecha = document.getElementById("fechaFin").value;
+
+    const { error } = await supabase
+      .from("proyectos")
+      .update({ fecha_fin: nuevaFecha })
+      .eq("id", proyectoSeleccionado.id);
+
+    if (error) {
+        alert("Error guardando fecha");
+        return;
+    }
+
+    alert("Fecha final guardada correctamente");
+    cargarProyectos();
+}
+</script>
+
+</body>
+</html>
